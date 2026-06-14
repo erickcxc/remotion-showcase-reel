@@ -1,0 +1,46 @@
+# remotion-showcase-reel
+
+**The agents built the site. Then they filmed it.** A cinematic product reel of an AI-built landing
+page, generated in code with Remotion and graded by a rival AI that watched the finished video.
+
+![AI by Erick showcase reel](hero-showcase.gif)
+
+## Why this exists
+
+Shipping a product is only half the work. The other half is the reel that sells it: the clip you pin
+to a launch, put at the top of a portfolio, post on X. That normally means an editor and a few days.
+It is the tax you pay after the build is already done.
+
+This makes the reel part of the build, and it is the last link in an owned, self-checking loop:
+
+- An agent **builds** the site (Fable 5 writes the React and three.js landing page).
+- A rival agent **judges** the build (Gemini 3.1 Pro scores the rendered UI, the builder fixes the
+  top issue, repeat to PASS). See
+  [fable5-gemini-pro-3.1](https://github.com/erickcxc/fable5-gemini-pro-3.1).
+- The agents **film** the result and **grade the film** (Gemini watches the rendered video and hears
+  the music, then scores the craft).
+
+Generate, judge, film, grade. The whole production chain is owned and self-correcting, with no editor
+in the loop.
+
+## What it is
+
+A cinematic reel of the AI-built studio landing page, rebuilt natively in code with Remotion so the
+camera, the shallow depth of field, and the reveals are frame-perfect, then moved through like a
+product film: a reveal of the hero, a focus pull to the spark where two hands meet, the interactive
+service pills, and a clean end card. Channel teal, light and unhurried, with a music bed, loopable.
+
+## How it was built
+
+Built live, in one hour. Rather than write a camera and depth-of-field engine from scratch, the
+production craft was reverse-engineered from a reference product film: a Gemini vision pipeline
+watched the reference and returned codeable craft specs (camera moves, blur radii, easing curves,
+reveal timing), which were rebuilt in Remotion and dressed in the channel's own brand. We replicated
+the craft, never the look.
+
+Then the loop closed on itself. The rendered reel was handed back to Gemini, which watched the actual
+video and scored it on camera, depth of field, reveal quality, pacing, and audio sync. A still frame
+can never grade motion or timing; only watching the video can. That is the whole point of pairing the
+builder with a model that can see motion and hear sound.
+
+MIT licensed.
