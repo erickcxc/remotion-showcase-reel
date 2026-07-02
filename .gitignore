@@ -1,0 +1,5 @@
+node_modules/
+public/capture/
+*.webm
+*.mp4
+.env

@@ -43,4 +43,43 @@ video and scored it on camera, depth of field, reveal quality, pacing, and audio
 can never grade motion or timing; only watching the video can. That is the whole point of pairing the
 builder with a model that can see motion and hear sound.
 
+## Run it on your own product
+
+The pipeline in `capture/` films any live web app and has a multimodal model grade the footage.
+If your product is a web UI (a dashboard, a portal, a landing page), you can point this at it
+and get motion footage plus an honest critique, no screen recorder or editor involved.
+
+```bash
+bun install && bunx playwright install chromium
+
+# 1. Film a real-time walkthrough of your app (any URL, WebGL and animations run for real)
+CAPTURE_URL=http://localhost:3000 SECS=30 OUT=my-app bun capture/walk-any.ts
+
+# 2. (Optional) Per-section capture for scroll-choreographed pages:
+#    edit capture/sections.ts to your app's anchors, then
+CAPTURE_URL=http://localhost:3000 bun capture/capture.ts && bash capture/conform.sh
+
+# 3. Convert the webm to mp4
+ffmpeg -i public/capture/_walk/my-app/*.webm -movflags +faststart -pix_fmt yuv420p reel.mp4
+
+# 4. Have Gemini WATCH the footage and grade it (motion, pacing, amateur tells, fixes)
+GEMINI_API_KEY=... bun capture/critique.ts reel.mp4 review
+
+# or learn codeable craft specs from a reference film you admire
+GEMINI_API_KEY=... bun capture/critique.ts reference.mp4 extract
+```
+
+What each piece does:
+
+| File | Job |
+|---|---|
+| `capture/walk-any.ts` | Headed Playwright records a true real-time video of a smooth scroll through any URL |
+| `capture/capture.ts` + `sections.ts` | Frame-perfect per-section capture (scroll-scrubbed heroes stay smooth) |
+| `capture/conform.sh` | Frame sequences to 30fps H.264 clips for Remotion |
+| `capture/critique.ts` | Uploads the video to Gemini, returns a structured JSON critique of the actual motion |
+
+The Remotion composition layer (camera, depth of field, music) is yours to art-direct; the point of
+this repo is the loop: film the real product with code, let a model that can see motion and hear
+audio tell you the truth about it, fix, re-render, repeat to PASS.
+
 MIT licensed.
