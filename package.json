@@ -1,0 +1,17 @@
+{
+  "name": "remotion-showcase-reel",
+  "version": "1.0.0",
+  "description": "Film your live product into a motion reel with code, then have a multimodal model watch and grade the footage.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "walk": "bun capture/walk-any.ts",
+    "capture": "bun capture/capture.ts",
+    "conform": "bash capture/conform.sh",
+    "critique": "bun capture/critique.ts"
+  },
+  "devDependencies": {
+    "playwright": "^1.60.0",
+    "typescript": "^5.9.0"
+  }
+}
