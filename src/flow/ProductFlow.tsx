@@ -101,8 +101,8 @@ const Scene: React.FC<{ durationInFrames: number; children: React.ReactNode }> =
 /* ── Scene A: cold open ─────────────────────────────────────────────── */
 const ColdOpen: React.FC = () => {
   const frame = useCurrentFrame();
-  const line1 = typed("$ this video is a react component", frame, 4, 28);
-  const line2 = typed("rendered by remotion · no screen recorder", frame, 38, 24);
+  const line1 = typed("$ this video is a react component", frame, 6, 30);
+  const line2 = typed("rendered by remotion · no screen recorder · a concept for nox metals", frame, 44, 40);
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 26 }}>
       <div style={{ fontFamily: mono, fontSize: 44, color: P.white }}>
@@ -130,7 +130,9 @@ const Field: React.FC<{ name: string; value: string; start: number; dur: number 
       <div
         style={{
           fontFamily: mono,
-          fontSize: 27,
+          fontSize: 23,
+          whiteSpace: "nowrap",
+          overflow: "hidden",
           color: P.white,
           background: "rgba(255,255,255,0.04)",
           border: active ? `1px solid ${P.amber}` : "1px solid rgba(255,255,255,0.10)",
@@ -154,7 +156,7 @@ const QuoteForm: React.FC = () => {
   // cursor flies to the button and clicks (relative to this sequence)
   const move = spring({ frame: frame - 210, fps, config: { damping: 200 } });
   const cx = interpolate(move, [0, 1], [1450, 962]);
-  const cy = interpolate(move, [0, 1], [940, 800]);
+  const cy = interpolate(move, [0, 1], [940, 702]);
   const press = frame >= 252 && frame <= 258;
   const clicked = frame >= 255;
 
@@ -167,24 +169,24 @@ const QuoteForm: React.FC = () => {
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <div style={{ width: 1180, ...useRise(0, 40) }}>
-        <BrowserChrome url="factory-os.demo/quote">
+        <BrowserChrome url="gondor.demo/instant-quote">
           {/* BrowserChrome's child wrapper is lineHeight:0 (built for video); restore it */}
           <div style={{ padding: "44px 54px 50px", background: P.bg, lineHeight: 1.45 }}>
             <div style={{ fontFamily: jakarta, fontSize: 40, fontWeight: 700, color: P.white }}>
               Instant quote
             </div>
             <div style={{ fontFamily: jakarta, fontSize: 21, color: P.steel, marginTop: 6 }}>
-              Spec the part. The AI does the rest.
+              Your supplier takes three days. This takes sixty seconds.
             </div>
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "1.6fr 1fr 1fr 0.8fr",
+                gridTemplateColumns: "2.1fr 0.85fr 1fr 0.55fr",
                 gap: 22,
                 marginTop: 38,
               }}
             >
-              <Field name="Material" value="6061-T6 Aluminum Plate" start={30} dur={55} />
+              <Field name="Material" value="6061-T651 Aluminum Plate" start={30} dur={55} />
               <Field name="Thickness" value={'0.500"'} start={95} dur={22} />
               <Field name="Size" value={'24" × 36"'} start={125} dur={26} />
               <Field name="Qty" value="40" start={158} dur={12} />
@@ -269,7 +271,7 @@ const Results: React.FC = () => {
     extrapolateRight: "clamp",
     easing: Easing.out(Easing.cubic),
   });
-  const yieldPct = interpolate(frame, [40, 120], [0, 94.2], {
+  const yieldPct = interpolate(frame, [40, 120], [0, 84.0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -305,7 +307,7 @@ const Results: React.FC = () => {
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <div style={{ display: "flex", gap: 46, alignItems: "center" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 20, width: 480 }}>
-          <div style={{ ...label, marginBottom: 4 }}>quote returned in 0.9s</div>
+          <div style={{ ...label, marginBottom: 4 }}>quoted in milliseconds, not days</div>
           {stat(
             "Price · 40 parts",
             `$${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
@@ -324,8 +326,11 @@ const Results: React.FC = () => {
             ...useRise(16, 30),
           }}
         >
-          <div style={{ ...label, marginBottom: 16 }}>
-            ai nesting · yield {yieldPct.toFixed(1)}%
+          <div style={{ ...label, marginBottom: 6 }}>
+            nox nest · yield {yieldPct.toFixed(1)}%
+          </div>
+          <div style={{ ...label, fontSize: 14, marginBottom: 14, color: "rgba(154,164,174,0.7)" }}>
+            {Math.round(interpolate(frame, [40, 120], [0, 15792], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })).toLocaleString("en-US")} layouts evaluated · est 2.89 hrs
           </div>
           <div style={{ position: "relative", width: 424, height: 336 }}>
             <div
@@ -422,7 +427,7 @@ const Dashboard: React.FC = () => {
   return (
     <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
       <div style={{ width: 1180, ...useRise(0, 40) }}>
-        <BrowserChrome url="factory-os.demo/orders">
+        <BrowserChrome url="gondor.demo/orders">
           <div style={{ padding: "40px 40px 46px", background: P.bg, lineHeight: 1.45 }}>
             <div style={{ fontFamily: jakarta, fontSize: 34, fontWeight: 700, color: P.white }}>
               Orders
@@ -441,7 +446,7 @@ const Dashboard: React.FC = () => {
                   <span key="id" style={{ color: P.amber }}>
                     NO-2217
                   </span>,
-                  '6061-T6 · 0.5" plate × 40',
+                  '6061-T651 · 0.5" plate × 40',
                   "$4,812.40",
                   chip(newStage),
                 ],
@@ -456,7 +461,7 @@ const Dashboard: React.FC = () => {
               )}
             </div>
             <div style={{ ...label, marginTop: 20 }}>
-              {typed("every order live from raw plate to loading dock", frame, 40, 40)}
+              {typed("raw plate to cut block to loading dock, live", frame, 40, 40)}
             </div>
           </div>
         </BrowserChrome>
@@ -482,7 +487,7 @@ const EndCard: React.FC = () => {
         code <span style={{ color: P.amber }}>→</span> video
       </div>
       <div style={{ fontFamily: jakarta, fontSize: 30, color: P.steel, ...useRise(14, 26) }}>
-        onboarding and usage flows filmed from the components themselves.
+        gondor and factos are react. their own components could be the film.
       </div>
       <div
         style={{
@@ -506,7 +511,7 @@ const EndCard: React.FC = () => {
 };
 
 /* ── timeline (scenes overlap by XFADE for real crossfades) ─────────── */
-const D_OPEN = 92;
+const D_OPEN = 150;
 const D_FORM = 320;
 const D_RESULTS = 200;
 const D_DASH = 155;
