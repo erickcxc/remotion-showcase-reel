@@ -3,3 +3,4 @@ public/capture/
 *.webm
 *.mp4
 .env
+bun.lock

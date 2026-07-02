@@ -8,10 +8,14 @@
     "walk": "bun capture/walk-any.ts",
     "capture": "bun capture/capture.ts",
     "conform": "bash capture/conform.sh",
-    "critique": "bun capture/critique.ts"
+    "critique": "bun capture/critique.ts",
+    "judge": "bun capture/judge-frames.ts"
   },
   "devDependencies": {
     "playwright": "^1.60.0",
     "typescript": "^5.9.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.93.0"
   }
 }
