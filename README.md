@@ -43,6 +43,24 @@ video and scored it on camera, depth of field, reveal quality, pacing, and audio
 can never grade motion or timing; only watching the video can. That is the whole point of pairing the
 builder with a model that can see motion and hear sound.
 
+## The point: code → video, directly
+
+The demo composition in `src/flow/ProductFlow.tsx` is a complete product "usage film"
+(an instant-quote flow: spec a part, AI parses and nests it, the order hits the
+dashboard) rendered ENTIRELY from React components. No screen recorder anywhere in the
+chain. If your product is React, your product's own components can be the film:
+onboarding walkthroughs, feature launches, usage flows, all deterministic, all
+re-renderable in CI every release.
+
+```bash
+bun install
+bunx remotion studio            # live-edit the film like any React app
+bunx remotion render ProductFlow out/product-flow.mp4
+```
+
+Swap the demo UI for your actual components and the launch video becomes a build
+artifact, not a production chore.
+
 ## Run it on your own product
 
 The pipeline in `capture/` films any live web app and has a multimodal model grade the footage.

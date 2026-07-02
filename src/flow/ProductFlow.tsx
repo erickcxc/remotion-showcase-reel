@@ -1,0 +1,496 @@
+import React from "react";
+import {
+  AbsoluteFill,
+  Easing,
+  Sequence,
+  interpolate,
+  spring,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { jakarta, mono } from "../fonts";
+import { BrowserChrome } from "../components/BrowserChrome";
+
+// ProductFlow — a platform "usage film" rendered ENTIRELY from code. No screen
+// recorder, no capture: the UI below is React, the camera is Remotion. The demo
+// flow is an industrial instant-quote platform: spec a part, AI parses + nests
+// it, price and lead time land in seconds, the order hits the dashboard.
+// Industrial palette (deliberately NOT the SalesMind teal): near-black, steel,
+// one amber accent.
+
+const P = {
+  bg: "#0A0B0C",
+  panel: "linear-gradient(160deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 100%)",
+  border: "1px solid rgba(255,255,255,0.10)",
+  amber: "#FFB224",
+  green: "#38D39F",
+  steel: "#9AA4AE",
+  white: "#F4F6F7",
+} as const;
+
+const label: React.CSSProperties = {
+  fontFamily: mono,
+  fontSize: 17,
+  letterSpacing: 3,
+  color: P.steel,
+  textTransform: "uppercase",
+};
+
+// typewriter helper: reveals text between [start, start+dur] frames
+const typed = (text: string, frame: number, start: number, dur: number) => {
+  const t = interpolate(frame, [start, start + dur], [0, text.length], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  return text.slice(0, Math.round(t));
+};
+
+const useRise = (start: number, dist = 26) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const s = spring({ frame: frame - start, fps, config: { damping: 200 } });
+  return {
+    opacity: s,
+    transform: `translateY(${(1 - s) * dist}px)`,
+  } as React.CSSProperties;
+};
+
+/* ── Scene A: cold open ─────────────────────────────────────────────── */
+const ColdOpen: React.FC = () => {
+  const frame = useCurrentFrame();
+  const line1 = typed("$ this video is a react component", frame, 6, 40);
+  const line2 = typed("rendered by remotion · no screen recorder", frame, 52, 34);
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 26 }}>
+      <div style={{ fontFamily: mono, fontSize: 44, color: P.white }}>
+        {line1}
+        <span style={{ color: P.amber, opacity: frame % 20 < 10 ? 1 : 0 }}>█</span>
+      </div>
+      <div style={{ fontFamily: mono, fontSize: 26, color: P.steel }}>{line2}</div>
+    </AbsoluteFill>
+  );
+};
+
+/* ── quote form field ───────────────────────────────────────────────── */
+const Field: React.FC<{ name: string; value: string; start: number; dur: number }> = ({
+  name,
+  value,
+  start,
+  dur,
+}) => {
+  const frame = useCurrentFrame();
+  const text = typed(value, frame, start, dur);
+  const active = frame >= start && frame < start + dur + 8;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={label}>{name}</div>
+      <div
+        style={{
+          fontFamily: mono,
+          fontSize: 27,
+          color: P.white,
+          background: "rgba(255,255,255,0.04)",
+          border: active ? `1px solid ${P.amber}` : "1px solid rgba(255,255,255,0.10)",
+          borderRadius: 10,
+          padding: "14px 18px",
+          minHeight: 58,
+        }}
+      >
+        {text}
+        {active && <span style={{ color: P.amber }}>▏</span>}
+      </div>
+    </div>
+  );
+};
+
+/* ── Scene B: the quote form fills itself ───────────────────────────── */
+const QuoteForm: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  // cursor flies to the button and clicks (relative to this sequence)
+  const move = spring({ frame: frame - 210, fps, config: { damping: 200 } });
+  const cx = interpolate(move, [0, 1], [1450, 962]);
+  const cy = interpolate(move, [0, 1], [940, 800]);
+  const press = frame >= 252 && frame <= 258;
+  const clicked = frame >= 255;
+
+  // post-click scan line
+  const scan = interpolate(frame, [258, 300], [0, 100], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+      <div style={{ width: 1180, ...useRise(0, 40) }}>
+        <BrowserChrome url="factory-os.demo/quote">
+          {/* BrowserChrome's child wrapper is lineHeight:0 (built for video); restore it */}
+          <div style={{ padding: "44px 54px 50px", background: P.bg, lineHeight: 1.45 }}>
+            <div style={{ fontFamily: jakarta, fontSize: 40, fontWeight: 700, color: P.white }}>
+              Instant quote
+            </div>
+            <div style={{ fontFamily: jakarta, fontSize: 21, color: P.steel, marginTop: 6 }}>
+              Spec the part. The AI does the rest.
+            </div>
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "1.6fr 1fr 1fr 0.8fr",
+                gap: 22,
+                marginTop: 38,
+              }}
+            >
+              <Field name="Material" value="6061-T6 Aluminum Plate" start={30} dur={55} />
+              <Field name="Thickness" value={'0.500"'} start={95} dur={22} />
+              <Field name="Size" value={'24" × 36"'} start={125} dur={26} />
+              <Field name="Qty" value="40" start={158} dur={12} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "center", marginTop: 44 }}>
+              <div
+                style={{
+                  fontFamily: mono,
+                  fontSize: 22,
+                  letterSpacing: 3,
+                  color: clicked ? P.bg : P.amber,
+                  background: clicked ? P.amber : "transparent",
+                  border: `1px solid ${P.amber}`,
+                  borderRadius: 10,
+                  padding: "16px 44px",
+                  transform: press ? "scale(0.96)" : "scale(1)",
+                }}
+              >
+                INSTANT QUOTE ↗
+              </div>
+            </div>
+            {/* AI parse scan */}
+            {clicked && (
+              <div style={{ marginTop: 34 }}>
+                <div style={{ ...label, color: P.amber }}>
+                  {typed("ai parsing part spec · checking live inventory · nesting…", frame, 258, 36)}
+                </div>
+                <div
+                  style={{
+                    height: 4,
+                    marginTop: 12,
+                    borderRadius: 2,
+                    background: "rgba(255,255,255,0.07)",
+                  }}
+                >
+                  <div
+                    style={{
+                      height: "100%",
+                      width: `${scan}%`,
+                      borderRadius: 2,
+                      background: `linear-gradient(90deg, ${P.amber}, #FFD37A)`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        </BrowserChrome>
+      </div>
+      {/* cursor */}
+      <svg
+        width="30"
+        height="30"
+        viewBox="0 0 24 24"
+        style={{ position: "absolute", left: cx, top: cy, opacity: frame > 190 ? 1 : 0 }}
+      >
+        <path d="M4 2l16 8-7 2-3 8z" fill="#fff" stroke="#000" strokeWidth="1.2" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+/* ── Scene C: price lands + nesting grid packs itself ───────────────── */
+const NEST = [
+  { x: 0, y: 0, w: 150, h: 96 },
+  { x: 158, y: 0, w: 150, h: 96 },
+  { x: 316, y: 0, w: 108, h: 96 },
+  { x: 0, y: 104, w: 208, h: 74 },
+  { x: 216, y: 104, w: 208, h: 74 },
+  { x: 0, y: 186, w: 130, h: 88 },
+  { x: 138, y: 186, w: 130, h: 88 },
+  { x: 276, y: 186, w: 148, h: 88 },
+  { x: 0, y: 282, w: 424, h: 54 },
+];
+
+const Results: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const price = interpolate(frame, [10, 55], [0, 4812.4], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: Easing.out(Easing.cubic),
+  });
+  const yieldPct = interpolate(frame, [40, 120], [0, 94.2], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const stat = (name: string, value: string, start: number, accent = false) => {
+    const s = spring({ frame: frame - start, fps, config: { damping: 200 } });
+    return (
+      <div
+        style={{
+          background: P.panel,
+          border: P.border,
+          borderRadius: 14,
+          padding: "22px 28px",
+          opacity: s,
+          transform: `translateY(${(1 - s) * 24}px)`,
+        }}
+      >
+        <div style={label}>{name}</div>
+        <div
+          style={{
+            fontFamily: jakarta,
+            fontSize: 46,
+            fontWeight: 800,
+            color: accent ? P.amber : P.white,
+            marginTop: 8,
+          }}
+        >
+          {value}
+        </div>
+      </div>
+    );
+  };
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+      <div style={{ display: "flex", gap: 46, alignItems: "center" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 20, width: 480 }}>
+          <div style={{ ...label, marginBottom: 4 }}>quote returned in 0.9s</div>
+          {stat(
+            "Price · 40 parts",
+            `$${price.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            8,
+            true,
+          )}
+          {stat("Lead time", "3 days, not 3 weeks", 26)}
+          {stat("Mill cert", "attached · ISO 9001", 44)}
+        </div>
+        <div
+          style={{
+            background: P.panel,
+            border: P.border,
+            borderRadius: 16,
+            padding: 30,
+            ...useRise(16, 30),
+          }}
+        >
+          <div style={{ ...label, marginBottom: 16 }}>
+            ai nesting · yield {yieldPct.toFixed(1)}%
+          </div>
+          <div style={{ position: "relative", width: 424, height: 336 }}>
+            <div
+              style={{
+                position: "absolute",
+                inset: -10,
+                border: "1px dashed rgba(255,255,255,0.22)",
+                borderRadius: 8,
+              }}
+            />
+            {NEST.map((r, i) => {
+              const s = spring({ frame: frame - (34 + i * 9), fps, config: { damping: 16 } });
+              return (
+                <div
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    left: r.x,
+                    top: r.y,
+                    width: r.w,
+                    height: r.h,
+                    borderRadius: 5,
+                    background: `rgba(255, 178, 36, ${0.14 + (i % 3) * 0.05})`,
+                    border: `1px solid ${P.amber}`,
+                    opacity: s,
+                    transform: `scale(${0.4 + s * 0.6}) rotate(${(1 - s) * 14}deg)`,
+                  }}
+                />
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ── Scene D: the order hits the dashboard ──────────────────────────── */
+const ORDERS = [
+  ["NO-2214", '6061-T6 · 0.25" plate', "$2,101.88", 2],
+  ["NO-2215", '7075 · 1.0" plate', "$9,412.00", 2],
+  ["NO-2216", '5052 · 0.125" sheet', "$688.20", 1],
+];
+
+const Dashboard: React.FC = () => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const chip = (stage: number) => {
+    const stages = [
+      ["QUEUED", P.steel],
+      ["CUTTING", P.amber],
+      ["SHIPPED", P.green],
+    ] as const;
+    const [text, color] = stages[stage];
+    return (
+      <span
+        style={{
+          fontFamily: mono,
+          fontSize: 16,
+          letterSpacing: 2,
+          color,
+          border: `1px solid ${color}`,
+          borderRadius: 999,
+          padding: "5px 14px",
+        }}
+      >
+        {text}
+      </span>
+    );
+  };
+  // the new order's status advances as the scene plays
+  const newStage = frame < 55 ? 0 : frame < 105 ? 1 : 2;
+  const rowIn = spring({ frame: frame - 10, fps, config: { damping: 200 } });
+  const row = (cells: React.ReactNode[], style?: React.CSSProperties) => (
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "1fr 2.2fr 1.2fr 1fr",
+        alignItems: "center",
+        padding: "20px 30px",
+        borderBottom: "1px solid rgba(255,255,255,0.06)",
+        ...style,
+      }}
+    >
+      {cells.map((c, i) => (
+        <div key={i} style={{ fontFamily: mono, fontSize: 21, color: P.white }}>
+          {c}
+        </div>
+      ))}
+    </div>
+  );
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center" }}>
+      <div style={{ width: 1180, ...useRise(0, 40) }}>
+        <BrowserChrome url="factory-os.demo/orders">
+          <div style={{ padding: "40px 40px 46px", background: P.bg, lineHeight: 1.45 }}>
+            <div style={{ fontFamily: jakarta, fontSize: 34, fontWeight: 700, color: P.white }}>
+              Orders
+            </div>
+            <div style={{ marginTop: 26, border: P.border, borderRadius: 14, overflow: "hidden" }}>
+              {row(
+                ["ORDER", "MATERIAL", "TOTAL", "STATUS"].map((h) => (
+                  <span key={h} style={label}>
+                    {h}
+                  </span>
+                )),
+                { background: "rgba(255,255,255,0.03)" },
+              )}
+              {row(
+                [
+                  <span key="id" style={{ color: P.amber }}>
+                    NO-2217
+                  </span>,
+                  '6061-T6 · 0.5" plate × 40',
+                  "$4,812.40",
+                  chip(newStage),
+                ],
+                {
+                  opacity: rowIn,
+                  transform: `translateX(${(1 - rowIn) * -50}px)`,
+                  background: "rgba(255,178,36,0.05)",
+                },
+              )}
+              {ORDERS.map(([id, mat, total, st]) =>
+                row([id, mat, total, chip(st as number)]),
+              )}
+            </div>
+            <div style={{ ...label, marginTop: 20 }}>
+              {typed("every order live from raw plate to loading dock", frame, 40, 40)}
+            </div>
+          </div>
+        </BrowserChrome>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ── Scene E: end card ──────────────────────────────────────────────── */
+const EndCard: React.FC = () => {
+  const frame = useCurrentFrame();
+  return (
+    <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", gap: 30 }}>
+      <div
+        style={{
+          fontFamily: jakarta,
+          fontSize: 96,
+          fontWeight: 800,
+          color: P.white,
+          ...useRise(4, 34),
+        }}
+      >
+        code <span style={{ color: P.amber }}>→</span> video
+      </div>
+      <div style={{ fontFamily: jakarta, fontSize: 30, color: P.steel, ...useRise(14, 26) }}>
+        onboarding and usage flows filmed from the components themselves.
+      </div>
+      <div
+        style={{
+          fontFamily: mono,
+          fontSize: 24,
+          color: P.amber,
+          border: `1px solid ${P.amber}`,
+          borderRadius: 999,
+          padding: "12px 30px",
+          marginTop: 12,
+          opacity: interpolate(frame, [26, 44], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          }),
+        }}
+      >
+        github.com/erickcxc/remotion-showcase-reel
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/* ── timeline ───────────────────────────────────────────────────────── */
+export const PRODUCT_FLOW_FRAMES = 810; // 27s @ 30fps
+
+export const ProductFlow: React.FC = () => {
+  const frame = useCurrentFrame();
+  // gentle global vignette + fade-out at the very end
+  const fadeOut = interpolate(frame, [PRODUCT_FLOW_FRAMES - 18, PRODUCT_FLOW_FRAMES], [1, 0], {
+    extrapolateLeft: "clamp",
+  });
+  return (
+    <AbsoluteFill style={{ background: P.bg, opacity: fadeOut }}>
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(1200px 700px at 50% 38%, rgba(255,178,36,0.05), transparent 70%)",
+        }}
+      />
+      <Sequence durationInFrames={90}>
+        <ColdOpen />
+      </Sequence>
+      <Sequence from={90} durationInFrames={300}>
+        <QuoteForm />
+      </Sequence>
+      <Sequence from={390} durationInFrames={180}>
+        <Results />
+      </Sequence>
+      <Sequence from={570} durationInFrames={135}>
+        <Dashboard />
+      </Sequence>
+      <Sequence from={705}>
+        <EndCard />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
