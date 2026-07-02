@@ -67,6 +67,9 @@ GEMINI_API_KEY=... bun capture/critique.ts reel.mp4 review
 
 # or learn codeable craft specs from a reference film you admire
 GEMINI_API_KEY=... bun capture/critique.ts reference.mp4 extract
+
+# 5. Cross-lab: have Fable 5 judge STILLS from the same reel (it can't watch video; Gemini can)
+ANTHROPIC_API_KEY=... bun capture/judge-frames.ts reel.mp4
 ```
 
 What each piece does:
@@ -77,6 +80,7 @@ What each piece does:
 | `capture/capture.ts` + `sections.ts` | Frame-perfect per-section capture for Lenis smooth-scroll sites (scroll-scrubbed heroes stay smooth); plain pages should just use `walk-any` |
 | `capture/conform.sh` | Frame sequences to 30fps H.264 clips for Remotion |
 | `capture/critique.ts` | Uploads the video to Gemini, returns a structured JSON critique of the actual motion |
+| `capture/judge-frames.ts` | Claude Fable 5 judges still frames sampled from the reel (the builder-side half of the cross-lab loop) |
 
 The Remotion composition layer (camera, depth of field, music) is yours to art-direct; the point of
 this repo is the loop: film the real product with code, let a model that can see motion and hear
