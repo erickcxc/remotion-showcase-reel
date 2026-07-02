@@ -9,13 +9,20 @@
     "capture": "bun capture/capture.ts",
     "conform": "bash capture/conform.sh",
     "critique": "bun capture/critique.ts",
-    "judge": "bun capture/judge-frames.ts"
+    "judge": "bun capture/judge-frames.ts",
+    "studio": "remotion studio",
+    "render": "remotion render ProductFlow out/product-flow.mp4"
   },
   "devDependencies": {
     "playwright": "^1.60.0",
     "typescript": "^5.9.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.93.0"
+    "@anthropic-ai/sdk": "^0.93.0",
+    "@remotion/cli": "4.0.475",
+    "@remotion/google-fonts": "^4.0.475",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "remotion": "4.0.475"
   }
 }
