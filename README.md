@@ -74,7 +74,7 @@ What each piece does:
 | File | Job |
 |---|---|
 | `capture/walk-any.ts` | Headed Playwright records a true real-time video of a smooth scroll through any URL |
-| `capture/capture.ts` + `sections.ts` | Frame-perfect per-section capture (scroll-scrubbed heroes stay smooth) |
+| `capture/capture.ts` + `sections.ts` | Frame-perfect per-section capture for Lenis smooth-scroll sites (scroll-scrubbed heroes stay smooth); plain pages should just use `walk-any` |
 | `capture/conform.sh` | Frame sequences to 30fps H.264 clips for Remotion |
 | `capture/critique.ts` | Uploads the video to Gemini, returns a structured JSON critique of the actual motion |
 
